@@ -501,11 +501,14 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
   private fun onFileLoaded() {
     val intent = playIntent ?: return
     fileName = getFileName(intent)
+    val hasExplicitSub = intent.extras?.let { extras ->
+      extras.containsKey("subs.enable") && Utils.getParcelableArray<Uri>(extras, "subs.enable").isNotEmpty()
+    } ?: false
     setIntentExtras(intent.extras)
     val title = mpv.getPropertyString("media-title")
     if (title.isNullOrBlank() || title.isDigitsOnly()) mpv.setPropertyString("media-title", fileName)
     val name = fileName
-    ioScope.launch { loadVideoPlaybackState(name) }
+    ioScope.launch { loadVideoPlaybackState(name, restoreSid = !hasExplicitSub) }
   }
 
   private fun setIntentExtras(extras: android.os.Bundle?) {
@@ -565,7 +568,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
 
   private fun delayMs(property: String): Int = ((mpv.prop[property] ?: 0.0) * 1000).toInt()
 
-  private suspend fun loadVideoPlaybackState(mediaTitle: String) {
+  private suspend fun loadVideoPlaybackState(mediaTitle: String, restoreSid: Boolean = true) {
     if (mediaTitle.isBlank()) return
     val state = playbackStateRepository.getVideoDataByTitle(mediaTitle)
     val getDelay: (Int, Int?) -> Double = { preferenceDelay, stateDelay ->
@@ -575,7 +578,7 @@ class MediaPlaybackService : MediaBrowserServiceCompat() {
     val secondarySubDelay = getDelay(subtitlesPreferences.defaultSecondarySubDelay.get(), state?.secondarySubDelay)
     val audioDelay = getDelay(audioPreferences.defaultAudioDelay.get(), state?.audioDelay)
     state?.let {
-      mpv.prop("sid", it.sid)
+      if (restoreSid) mpv.prop("sid", it.sid)
       mpv.prop("secondary-sid", it.secondarySid)
       mpv.prop("aid", it.aid)
       mpv.prop("sub-delay", subDelay)

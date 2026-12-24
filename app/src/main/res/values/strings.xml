@@ -11,9 +11,19 @@
 
     <string name="home_pick_file">Pick a file</string>
     <string name="home_open_file_picker">Open file picker</string>
+    <string name="home_browse_storage">Browse device files</string>
+    <string name="home_pick_subtitle">Pick subtitle</string>
+    <string name="home_subtitle_selected">Subtitle: %1$s</string>
+    <string name="home_clear_subtitle">Remove subtitle</string>
+    <string name="home_unsupported_subtitle">Unsupported subtitle format</string>
+    <string name="home_grant_storage_permission">Grant all files access</string>
+    <string name="home_storage_permission_rationale">Grant access to all files to browse storage directly and automatically load external subtitles from the same folder.</string>
     <string name="home_open_url">Open url</string>
     <string name="home_url_input_label">URL</string>
     <string name="home_invalid_protocol">Invalid protocol</string>
+    <string name="file_picker_empty">This folder is empty or cannot be accessed</string>
+    <string name="file_picker_subtitle_attached">Attached subtitle: %1$s</string>
+    <string name="file_picker_directory_unavailable">Unable to open this folder</string>
 
     <string name="pref_preferences">Preferences</string>
 

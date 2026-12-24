@@ -59,6 +59,24 @@ internal val imageExtensions = listOf(
   "jpg2", "png", "tga", "tif", "tiff", "webp",
 )
 
+internal val subtitleExtensions = setOf(
+  "srt", "ass", "ssa", "vtt", "sub", "idx", "sup", "smi", "lrc",
+)
+
+internal fun isSubtitleFileName(fileName: String): Boolean =
+  fileName.substringAfterLast('.', missingDelimiterValue = "").lowercase() in subtitleExtensions
+
+internal fun isMatchingSubtitle(videoName: String, candidateName: String): Boolean {
+  val ext = candidateName.substringAfterLast('.', missingDelimiterValue = "").lowercase()
+  if (ext !in subtitleExtensions) return false
+  val videoBase = videoName.substringBeforeLast('.')
+  val subBase = candidateName.substringBeforeLast('.')
+  if (!subBase.startsWith(videoBase, ignoreCase = true)) return false
+  if (subBase.length == videoBase.length) return true
+  val nextChar = subBase[videoBase.length]
+  return nextChar in charArrayOf('.', '_', '-', ' ', '[', '(')
+}
+
 inline fun <reified T> MPVNode.toObject(json: Json): T = json.decodeFromString<T>(toJson())
 
 internal fun <T : Any, R> StateFlow<T?>.mapState(
